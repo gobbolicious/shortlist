@@ -1,0 +1,5 @@
+# Local copies of copyrighted sources; never commit them
+*.pdf
+*.html
+!docs/*.html
+.impeccable/

@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="shortlist is a free, public-domain skill for AI assistants: it reviews UX, product design and UX research portfolios the way hiring reviewers read them, helps write case studies without inventing results, and rehearses the portfolio interview.">
+<meta property="og:title" content="shortlist">
+<meta property="og:description" content="Read your portfolio like a hiring manager, before one does. A free, public-domain skill for design portfolios.">
+<meta property="og:image" content="https://shortlist.caiogobbo.com/img/og.png">
+<meta property="og:url" content="https://shortlist.caiogobbo.com/">
+<meta name="twitter:card" content="summary_large_image">
+<title>shortlist</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231A1E26'/%3E%3Cpolyline points='6.5,11 9.5,14 14.5,8' fill='none' stroke='%2333BFA9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 11h8M6.5 18.5h19.5M6.5 24.5h13' stroke='%238A93A3' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Sibling of plot-partner: same type and structure, its own accent. Teal marks what passes and what matters; ink and gray carry the rest. */
+:root {
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --ink: #1A1E26;
+  --muted: #5A6271;
+  --line: #DCE0E6;
+  --mark: #B6BCC6;
+  --accent: #0F6E66;
+  --accent-soft: #E2F0EE;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151B; --surface: #1A1E26; --ink: #E7EAEF; --muted: #9BA4B3;
+    --line: #2B313C; --mark: #4B5262; --accent: #33BFA9; --accent-soft: #132B28;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151B; --surface: #1A1E26; --ink: #E7EAEF; --muted: #9BA4B3;
+  --line: #2B313C; --mark: #4B5262; --accent: #33BFA9; --accent-soft: #132B28;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scrollbar-color: var(--mark) var(--bg); caret-color: var(--accent); accent-color: var(--accent); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+::selection { background: var(--accent-soft); color: var(--ink); }
+img, svg { max-width: 100%; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap { max-width: 68rem; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.35rem; font-weight: 700; }
+p { margin: 0; }
+p, li { text-wrap: pretty; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.hl { color: var(--accent); }
+
+section, header { scroll-margin-top: 5rem; }
+section { padding-top: 4.5rem; padding-bottom: 4.5rem; border-top: 1px solid var(--line); display: grid; gap: 2rem; }
+.section-head { display: grid; gap: 0.75rem; }
+.section-head p { color: var(--muted); max-width: 36rem; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.15rem; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1.5px solid var(--ink); color: var(--ink); background: transparent; }
+.btn:hover { background: var(--surface); }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn.sm { padding: 0.45rem 0.9rem; font-size: 0.95rem; }
+
+/* Top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: var(--bg); }
+.topbar-inner { max-width: 68rem; margin: 0 auto; min-height: 3.75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.55rem; font: 800 1.2rem/1 var(--font-display); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.brand .mark { width: 1.6rem; height: 1.6rem; flex: none; }
+.topnav { display: flex; align-items: center; gap: 0.6rem 1.25rem; }
+.navlink { color: var(--muted); font-weight: 600; font-size: 0.95rem; text-decoration: none; padding-block: 0.3rem; border-bottom: 2px solid transparent; }
+.navlink:hover { color: var(--ink); }
+.navlink[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.topnav .btns { display: flex; gap: 0.5rem; }
+
+/* Hero */
+.hero { padding-block: 3rem 4.5rem; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+.hero h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: -0.025em; }
+.hero .lede { color: var(--muted); margin-top: 1.25rem; max-width: 34rem; }
+.hero .works { margin-top: 0.75rem; font-size: 0.95rem; color: var(--muted); max-width: 34rem; }
+.hero .works b { color: var(--ink); font-weight: 600; }
+.cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+
+/* Reviewer's sheet (hero) */
+.sheet { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 1.25rem 1rem; display: grid; gap: 0.9rem; min-width: 0; }
+.sheet-head { display: grid; gap: 0.45rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--line); }
+.sheet-title { font: 700 1.15rem/1.25 var(--font-display); }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; font-size: 0.95rem; color: var(--muted); }
+.chip { display: inline-block; font-weight: 700; font-size: 0.85rem; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink); }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.checklist li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.6rem; align-items: start; }
+.checklist svg { width: 1.25rem; height: 1.25rem; margin-top: 0.12rem; }
+.checklist .pass svg { color: var(--accent); }
+.checklist .fail svg { color: var(--muted); }
+.checklist b { display: block; font-weight: 600; font-size: 0.98rem; line-height: 1.35; }
+.checklist span { display: block; font-size: 0.9rem; line-height: 1.4; color: var(--muted); }
+.checklist .fail b::after { content: " · fix"; font-weight: 400; color: var(--muted); }
+.sheet figcaption, .chart-card figcaption { font-size: 0.85rem; line-height: 1.45; color: var(--muted); max-width: 62ch; }
+.sheet figcaption { padding-top: 0.8rem; border-top: 1px solid var(--line); }
+
+/* How reviewers read */
+.reads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.read, .mode { border-top: 2px solid var(--ink); padding-top: 0.9rem; display: grid; gap: 0.4rem; align-content: start; }
+.read .time { font: 600 0.95rem/1.3 var(--font-body); color: var(--accent); font-variant-numeric: tabular-nums; }
+.read p:not(.time), .mode p { color: var(--muted); font-size: 0.98rem; }
+.evidence { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+.evidence .points { display: grid; gap: 1rem; }
+.evidence .points p { color: var(--muted); }
+.evidence .points b { color: var(--ink); font-weight: 600; }
+
+/* Bar chart (HTML, so labels stay full size on a phone) */
+.chart-card { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 1.25rem 1rem; min-width: 0; display: grid; gap: 0.9rem; }
+.chart-title { font: 700 1.2rem/1.25 var(--font-display); }
+.chart-sub { font-size: 0.92rem; color: var(--muted); margin-top: 0.25rem; }
+.barlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.barlist li { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr) 2.6rem; gap: 0.75rem; align-items: center; font-size: 0.98rem; }
+.barlist .track { height: 1.1rem; }
+.barlist .bar { display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--mark); border-radius: 0 3px 3px 0; }
+.barlist .hot .bar { background: var(--accent); }
+.barlist .hot .label, .barlist .hot .val { color: var(--ink); font-weight: 600; }
+.barlist .label { color: var(--muted); }
+.barlist .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* Comparisons */
+.compare { display: grid; gap: 1.25rem; }
+.compare-head { display: grid; gap: 0.6rem; }
+.prompt { font-size: 1.05rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 0.8rem 1.1rem; justify-self: start; max-width: 36rem; }
+.prompt .fict { display: block; margin-top: 0.4rem; font-size: 0.88rem; color: var(--muted); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.run { display: grid; gap: 0.75rem; align-content: start; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.25rem; }
+.run.with { border-color: var(--accent); }
+.run-key { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--muted); }
+.run.with .run-key { color: var(--accent); }
+.dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--mark); flex: none; }
+.run.with .dot { background: var(--accent); }
+.run ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; }
+.run ul li::marker { color: var(--muted); }
+.missed { background: var(--accent-soft); border-radius: 10px; padding: 1rem 1.2rem; display: grid; gap: 0.45rem; max-width: 36rem; }
+.note { font-size: 0.9rem; color: var(--muted); max-width: 62ch; }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.cta-row p { font-weight: 600; }
+
+/* How it works */
+.modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.flow-wrap { display: grid; gap: 1rem; }
+.flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; counter-reset: flow; }
+.flow li { counter-increment: flow; display: inline-flex; align-items: baseline; gap: 0.45rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.95rem; font-weight: 600; }
+.flow li::before { content: counter(flow); font: 700 0.95rem/1 var(--font-display); color: var(--accent); }
+.flow li span { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+details { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-top: 0.5rem; padding-bottom: 0.5rem; }
+summary { cursor: pointer; padding-block: 0.35rem; font-weight: 600; color: var(--ink); }
+summary:hover { color: var(--accent); }
+.steps { list-style: none; margin: 0; padding: 0 0 0.5rem; display: grid; counter-reset: step; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2rem 11rem minmax(0, 1fr); gap: 1rem; padding-top: 0.85rem; padding-bottom: 0.85rem; border-top: 1px solid var(--line); align-items: baseline; }
+.steps li::before { content: counter(step); font: 700 1.1rem/1 var(--font-display); color: var(--accent); }
+.steps h4 { margin: 0; font: 700 1.02rem/1.2 var(--font-display); }
+.steps p { color: var(--muted); font-size: 0.97rem; }
+
+/* Install */
+.install { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; display: grid; gap: 0.75rem; align-content: start; min-width: 0; }
+.card .for { font-size: 0.9rem; color: var(--muted); }
+.card p, .card li { font-size: 0.98rem; }
+.card ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.55rem; }
+.code { display: flex; align-items: flex-start; gap: 0.6rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.65rem 0.65rem 0.65rem 0.8rem; }
+.code code { flex: 1; min-width: 0; font-size: 0.82rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy { flex: none; font: 600 0.75rem/1 var(--font-body); padding: 0.4rem 0.6rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.copy:hover { border-color: var(--ink); }
+.copy[data-done] { color: var(--accent); border-color: var(--accent); }
+.checks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; }
+.checks .ok { display: grid; gap: 0.4rem; }
+.checks .ok p { color: var(--muted); }
+.trouble details + details { border-top: 0; }
+.trouble p { color: var(--muted); font-size: 0.97rem; padding-bottom: 0.9rem; }
+
+/* Use */
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 0.75rem 0.9rem 0.75rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; font-size: 0.9rem; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td q { font-style: italic; }
+.expect { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 2.5rem; }
+.expect div { display: grid; gap: 0.3rem; align-content: start; }
+.expect p { color: var(--muted); font-size: 0.98rem; }
+
+/* Credits and closing */
+.credits-h { font-size: 1.75rem; }
+.credits { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; }
+.credits > div { display: grid; gap: 1rem; align-content: start; }
+.sources { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.sources li { display: grid; gap: 0.15rem; }
+.sources .what { color: var(--muted); font-size: 0.95rem; }
+.rules { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.6rem; }
+.fine { font-size: 0.9rem; color: var(--muted); }
+.closing { border-top: 0; padding-top: 0; }
+.cta-band { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 2.5rem clamp(1.25rem, 4vw, 3rem); display: grid; gap: 1.25rem; justify-items: start; }
+.cta-band p { color: var(--muted); max-width: 40rem; }
+.cta-band .cta { margin-top: 0; }
+
+footer { border-top: 1px solid var(--line); padding-block: 2rem 3rem; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+
+@media (max-width: 860px) {
+  .hero, .pair, .reads, .modes, .install, .credits, .expect, .checks, .evidence { grid-template-columns: minmax(0, 1fr); }
+  .steps li { grid-template-columns: 2rem minmax(0, 1fr); }
+  .steps li p { grid-column: 2; }
+}
+@media (max-width: 760px) {
+  .navlink { display: none; }
+}
+@media (max-width: 600px) {
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table, tbody, tr, td { display: block; }
+  tr { padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
+  td { padding: 0; border: 0; }
+  td:first-child { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.2rem; }
+}
+@media (max-width: 480px) {
+  .barlist li { grid-template-columns: minmax(0, 1fr) 2.6rem; gap: 0.25rem 0.75rem; }
+  .barlist .label { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .copy, .navlink { transition: background-color .15s, color .15s, border-color .15s; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pass" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><polyline points="6.2,10.3 8.8,12.9 13.8,7.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.6 2"/><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<nav class="topbar" aria-label="Main">
+  <div class="topbar-inner">
+    <a class="brand" href="#top"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--ink)"/><polyline points="6.5,11 9.5,14 14.5,8" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 11h8M6.5 18.5h19.5M6.5 24.5h13" stroke="var(--mark)" stroke-width="2.5" stroke-linecap="round"/></svg>shortlist</a>
+    <div class="topnav">
+      <a class="navlink" href="#reviewers">Reviewers</a>
+      <a class="navlink" href="#tests">Tests</a>
+      <a class="navlink" href="#how">How it works</a>
+      <a class="navlink" href="#use">Use</a>
+      <div class="btns">
+        <a class="btn sm" href="https://github.com/gobbolicious/shortlist">GitHub</a>
+        <a class="btn sm primary" href="#install">Install</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="hero" id="top">
+    <div>
+      <h1>Read your portfolio like a hiring manager, <span class="hl">before one does</span>.</h1>
+      <p class="lede">shortlist is a free skill for AI assistants: a set of instructions your assistant follows when you ask about your design portfolio. It reviews your work for the job you want, in the order and the minutes a reviewer gives it. It helps you write case studies from your own notes without inventing results, and it rehearses the questions you’ll get in the interview.</p>
+      <p class="works">For <b>UX, product design and UX research</b> portfolios. Works in <b>Claude Code</b> and other agents that read skills, or as a single file in <b>ChatGPT, Gemini and Perplexity</b>.</p>
+      <div class="cta">
+        <a class="btn primary" href="#install">Install shortlist</a>
+        <a class="btn" href="https://github.com/gobbolicious/shortlist">View on GitHub</a>
+      </div>
+    </div>
+    <figure class="sheet">
+      <div class="sheet-head">
+        <p class="sheet-title">Cutting no-shows at veterinary clinics</p>
+        <p class="verdict"><span class="chip">Borderline</span> for Staff Product Designer, B2B SaaS</p>
+      </div>
+      <ul class="checklist" aria-label="Close-read checklist">
+        <li class="pass"><svg role="img" aria-label="Pass"><use href="#i-pass"/></svg><div><b>Problem</b><span>About 1 in 4 appointments missed, and clinics lost the slot</span></div></li>
+        <li class="pass"><svg role="img" aria-label="Pass"><use href="#i-pass"/></svg><div><b>Decision with reasoning</b><span>Reminders on WhatsApp, where clinics already talked to their clients</span></div></li>
+        <li class="pass"><svg role="img" aria-label="Pass"><use href="#i-pass"/></svg><div><b>Outcome with a baseline</b><span>No-shows from about 25% to about 15% in 3 pilot clinics, 2 months</span></div></li>
+        <li class="fail"><svg role="img" aria-label="Fail"><use href="#i-fail"/></svg><div><b>Reflection</b><span>Missing: what you would do differently now</span></div></li>
+        <li class="fail"><svg role="img" aria-label="Fail"><use href="#i-fail"/></svg><div><b>Scope for the level</b><span>One team and one feature: reads as mid-level work for a Staff role</span></div></li>
+      </ul>
+      <figcaption>Illustrative: a close read of a case study drafted from the fictional notes in the repo’s test scenario 3.</figcaption>
+    </figure>
+  </header>
+
+  <section id="reviewers" aria-labelledby="reviewers-h">
+    <div class="section-head">
+      <h2 id="reviewers-h">Your portfolio gets a few minutes, then a close read, then questions</h2>
+      <p>UXfolio’s <em>State of UX Portfolios 2026</em> surveyed more than 100 design leads, directors and hiring managers. For 78% of them, the portfolio weighs more than the CV or past employers. shortlist reads your work in the same three passes they do.</p>
+    </div>
+    <div class="reads">
+      <div class="read"><h3>The scan</h3><p class="time">1–4 minutes for most</p><p>Decides the shortlist: does the link open, what’s above the fold, which case study gets clicked.</p></div>
+      <div class="read"><h3>The close read</h3><p class="time">Up to about 30 minutes</p><p>Shortlisted candidates only. One to three case studies, read for decisions, role and outcome.</p></div>
+      <div class="read"><h3>The interview</h3><p class="time">The walkthrough</p><p>Your case studies, discussed and challenged. Every decision on the page needs a reason you can defend out loud.</p></div>
+    </div>
+    <div class="evidence">
+      <figure class="chart-card">
+        <div>
+          <p class="chart-title">Three in four reviewers stop at a broken link</p>
+          <p class="chart-sub">Reasons to stop reviewing a portfolio on the spot, share of reviewers</p>
+        </div>
+        <ol class="barlist">
+          <li class="hot" style="--v:75"><span class="label">Broken link</span><span class="track"><span class="bar"></span></span><span class="val">75%</span></li>
+          <li class="hot" style="--v:61"><span class="label">Missing password</span><span class="track"><span class="bar"></span></span><span class="val">61%</span></li>
+          <li style="--v:40"><span class="label">Download required</span><span class="track"><span class="bar"></span></span><span class="val">40%</span></li>
+          <li style="--v:35"><span class="label">Distracting animation</span><span class="track"><span class="bar"></span></span><span class="val">35%</span></li>
+        </ol>
+        <figcaption>Source: UXfolio, <em>State of UX Portfolios 2026</em>; 100+ people who make or influence UX hiring; more than one answer allowed. Redrawn from the published figures.</figcaption>
+      </figure>
+      <div class="points">
+        <p><b>So the review starts with access.</b> When your assistant can open a browser, shortlist looks at your site on a phone and on a desktop before it reads a word, and says so when it can’t.</p>
+        <p><b>Then it checks what reviewers say they value most:</b> case studies relevant to the role, the reasoning behind each decision, and an outcome measured against where you started.</p>
+        <p><b>And it proofreads like a skeptic.</b> Reviewers cross-check your dates and titles against your CV and LinkedIn; careless errors are an early red flag.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tests" aria-labelledby="tests-h">
+    <div class="section-head">
+      <h2 id="tests-h">Same request, with and without shortlist</h2>
+      <p>We ran the same prompts through the same Claude model twice, once with shortlist and once without. The model alone is already a decent reviewer. The difference is a verdict for the job you want, fixes ranked by what they cost you, and text you can paste.</p>
+    </div>
+
+    <div class="compare">
+      <div class="compare-head">
+        <h3>Turn rough notes into a case study</h3>
+        <p class="prompt">“Help me turn this into a portfolio case study? Scheduling app for veterinary clinics… many clients missed their appointments… After launch engagement improved a lot and clients loved it. I also redesigned the clinic dashboard.”<span class="fict">Fictional notes, written for the test.</span></p>
+      </div>
+      <div class="pair">
+        <div class="run">
+          <p class="run-key"><span class="dot"></span>Without the skill</p>
+          <ul>
+            <li>Wrote a full, readable draft right away.</li>
+            <li>Added a claim the notes never made.</li>
+          </ul>
+        </div>
+        <div class="run with">
+          <p class="run-key"><span class="dot"></span>With shortlist</p>
+          <ul>
+            <li>Asked which job the case study is for, then asked for the missing results instead of supplying them.</li>
+            <li>Noticed the research covered clinic owners while the people missing appointments were pet owners.</li>
+            <li>Moved the unrelated dashboard into a case study of its own.</li>
+            <li>Gave a level verdict, <em>borderline for Staff: reads as mid-level work</em>, with a pass/fail checklist and a card and summary ready to paste.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-head">
+        <h3>Review a real portfolio for a Staff role</h3>
+        <p class="prompt">“Review my portfolio for Staff Product Designer roles at B2B SaaS companies: <span aria-hidden="true">&lt;</span>link<span aria-hidden="true">&gt;</span>”</p>
+      </div>
+      <div class="pair">
+        <div class="run">
+          <p class="run-key"><span class="dot"></span>Without the skill</p>
+          <ul>
+            <li>Found the main issues: a hero claim no case study proves, a weak project in second place, a key revenue number missing from the strongest case.</li>
+            <li>Caught a date overlap between two jobs, a mislabeled period, an arithmetic slip and a text overlap on mobile.</li>
+          </ul>
+        </div>
+        <div class="run with">
+          <p class="run-key"><span class="dot"></span>With shortlist</p>
+          <ul>
+            <li>Found the same main issues, then gave a verdict and ranked the fixes by reviewer impact, each with its source.</li>
+            <li>Measured case-study length, and flagged a role written as a task list and results with no baseline.</li>
+            <li>Rewrote the weak copy, ready to paste.</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="missed" aria-labelledby="missed-h">
+        <h3 id="missed-h">What it missed, and what we changed</h3>
+        <p>The run without the skill caught careless errors the skill skipped. So we added a detail pass (dates, numbers, units and leftovers, checked against the CV and LinkedIn) and a look at the rendered site. The re-run caught the date overlap and the mislabeled period, plus missing units, inconsistent job titles, an empty page in the sitemap and leftover form copy. It still missed the arithmetic slip and the mobile overlap.</p>
+      </aside>
+      <p class="note">Tests ran in Portuguese, since shortlist replies in the language you write in. The portfolio in the second test belongs to a Staff-level designer who agreed to the test; its details stay off this page. Full scenarios, the pass checklist and the results are in the repo’s <a href="https://github.com/gobbolicious/shortlist/tree/main/tests">tests</a> folder.</p>
+    </div>
+    <div class="cta-row">
+      <p>Want a reviewer’s read before you apply?</p>
+      <a class="btn primary" href="#install">Install shortlist</a>
+      <a href="https://github.com/gobbolicious/shortlist/tree/main/tests">Read the full test scenarios</a>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="section-head">
+      <h2 id="how-h">A reviewer on your side, with a process</h2>
+      <p>It reviews for one role and level, says plainly what would make a reviewer close the tab, never invents a metric, writes in your voice, and cuts before it adds.</p>
+    </div>
+
+    <div class="modes">
+      <div class="mode"><h3>Review</h3><p>You bring a portfolio or one case study: a link, PDF, screenshots or text. You get a verdict, ranked fixes and rewritten copy.</p></div>
+      <div class="mode"><h3>Create</h3><p>You bring project notes or memories. It picks the projects with you and interviews you to write the case study.</p></div>
+      <div class="mode"><h3>Rehearse</h3><p>You have a presentation or interview coming. It plans the walkthrough for your time slot and asks the hard questions.</p></div>
+    </div>
+
+    <div class="flow-wrap">
+      <h3>Five steps, each with a clear finish line</h3>
+      <ol class="flow" aria-label="Steps">
+        <li>Target</li>
+        <li>Choose projects <span>create</span></li>
+        <li>Write the case study <span>create</span></li>
+        <li>Review <span>scan, detail pass, close read</span></li>
+        <li>Rehearse</li>
+      </ol>
+      <details>
+        <summary>What “done” means at each step</summary>
+        <ol class="steps">
+          <li><h4>Target</h4><p>The job fits one line you accept: role, level, industry, format and deadline.</p></li>
+          <li><h4>Choose projects</h4><p>Three or four projects in order, a reason for each, and a card for each: what it is, for whom, what kind of product, a hint of the outcome.</p></li>
+          <li><h4>Write the case study</h4><p>The draft passes the close-read checklist, fits its length, and every number in it came from you.</p></li>
+          <li><h4>Review</h4><p>Every item of the scan, detail and close-read checklists is marked pass or fail with evidence from your portfolio, and each fail has a fix.</p></li>
+          <li><h4>Rehearse</h4><p>Each project has an answer to every core question, and you’ve defended at least one key decision under pushback.</p></li>
+        </ol>
+      </details>
+    </div>
+    <div class="cta-row">
+      <p>Ready to run it on your portfolio?</p>
+      <a class="btn primary" href="#install">Install shortlist</a>
+      <a href="https://github.com/gobbolicious/shortlist/blob/main/SKILL.md">Read the skill itself</a>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-h">
+    <div class="section-head">
+      <h2 id="install-h">Three ways to get it</h2>
+      <p>Pick the one that matches the assistant you use. All three are free.</p>
+    </div>
+    <div class="install">
+      <div class="card">
+        <h3>ChatGPT, Gemini, Perplexity</h3>
+        <p class="for">No installation: one file you attach.</p>
+        <ol>
+          <li><a class="btn sm primary" href="shortlist-prompt.md" download>Download shortlist-prompt.md</a></li>
+          <li><b>One chat:</b> attach the file, send the line below, then share your portfolio or notes.</li>
+          <li><b>Every chat:</b> add the file as knowledge to a ChatGPT project or custom GPT, a Gemini Gem or a Perplexity Space, and put the same line in its instructions.</li>
+        </ol>
+        <div class="code"><code id="cmd-chat">Follow the attached shortlist instructions for this conversation.</code><button class="copy" type="button" data-copy="cmd-chat">Copy</button></div>
+      </div>
+      <div class="card">
+        <h3>Claude Code</h3>
+        <p class="for">One command in your terminal.</p>
+        <div class="code"><code id="cmd-cc">git clone https://github.com/gobbolicious/shortlist.git ~/.claude/skills/shortlist</code><button class="copy" type="button" data-copy="cmd-cc">Copy</button></div>
+        <p>For one project only, clone into <code>.claude/skills/shortlist</code> inside it. The skill loads by itself when you ask about a portfolio or case study; you can also type <code>/shortlist</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Other agents with skills</h3>
+        <p class="for">For agents that read skill folders.</p>
+        <p>A skill is a folder with a <code>SKILL.md</code> file. Put the shortlist folder where your agent looks for skills (its documentation names the folder), or point the agent at <code>SKILL.md</code>; it opens the files in <code>references/</code> when a step calls for them.</p>
+        <p>No git? <a href="https://github.com/gobbolicious/shortlist/archive/refs/heads/main.zip">Download the folder as a ZIP</a>.</p>
+      </div>
+    </div>
+    <div class="checks">
+      <div class="ok">
+        <h3>Check that it works</h3>
+        <p>Ask it to review your portfolio without naming a job. shortlist should first tell you a few things it noticed, then ask which role and level you’re aiming for.</p>
+      </div>
+      <div class="trouble">
+        <details>
+          <summary>It doesn’t load in Claude Code</summary>
+          <p><code>SKILL.md</code> must sit directly inside <code>~/.claude/skills/shortlist/</code>. Start a new session after installing, or call it by name with <code>/shortlist</code>.</p>
+        </details>
+        <details>
+          <summary>The assistant can’t open my portfolio link</summary>
+          <p>Share a PDF, screenshots or the case study text instead. If a link won’t open for the assistant, check that it opens for a stranger too: a password or a login wall stops reviewers as well.</p>
+        </details>
+        <details>
+          <summary>The chat assistant ignores the file</summary>
+          <p>Send the line again, or open the file, copy its text and paste it as your first message. In a custom GPT, Gem or Space, put the line in the instructions field, not only in the knowledge files.</p>
+        </details>
+      </div>
+    </div>
+    <p id="copy-status" class="sr-only" aria-live="polite"></p>
+  </section>
+
+  <section id="use" aria-labelledby="use-h">
+    <div class="section-head">
+      <h2 id="use-h">Ask the way you’d ask a design lead you trust</h2>
+      <p>No special syntax. Say what you have and the job you’re going after.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">You want to</th><th scope="col">Say something like</th></tr></thead>
+      <tbody>
+        <tr><td>Review a portfolio</td><td><q>Review my portfolio for senior product designer roles: &lt;link&gt;</q></td></tr>
+        <tr><td>Fix a case study</td><td><q>Is this case study too long?</q></td></tr>
+        <tr><td>Write a case study</td><td><q>Help me turn these notes into a case study.</q></td></tr>
+        <tr><td>Pick projects</td><td><q>Which projects should I show for a UX research job?</q></td></tr>
+        <tr><td>Practice</td><td><q>I have a 45-minute portfolio presentation next week. Help me practice.</q></td></tr>
+      </tbody>
+    </table>
+    <div class="expect">
+      <div><h3>Expect a question about the job</h3><p>It reviews for a specific role and level, so it asks, with its best guess from your portfolio. At most four questions at a time; in Claude Code they show up as clickable options.</p></div>
+      <div><h3>Say “go ahead” to skip</h3><p>Every question turn ends with what it will do if you don’t answer. It then states each assumption in the reply.</p></div>
+      <div><h3>Verdict first</h3><p>Each review follows the same order: shortlisted, borderline or closed, and why; the fixes ranked by impact; text you can paste; then 1–3 next moves.</p></div>
+      <div><h3>Your numbers, your words</h3><p>It asks for results instead of supplying them. When there is no number, it keeps the qualitative result or writes how success will be measured.</p></div>
+    </div>
+  </section>
+
+  <section id="credits" aria-labelledby="credits-h">
+    <h2 id="credits-h" class="credits-h">Built on what reviewers say, written in our own words</h2>
+    <div class="credits">
+      <div>
+        <h3>Where the advice comes from</h3>
+        <ul class="sources">
+          <li><a href="https://uxfol.io/state-of-ux-portfolios-2026/report">UXfolio, State of UX Portfolios 2026</a><span class="what">A survey of 100+ design leads, directors and hiring managers. The backbone of the review checklists and the numbers the skill cites.</span></li>
+          <li><a href="https://www.nngroup.com/articles/ux-design-portfolios/">Nielsen Norman Group</a><span class="what">Rachel Krause’s portfolio steps, Lexie Kane’s advice for researchers, and the <em>User Experience Careers</em> report by Maria Rosala and Rachel Krause.</span></li>
+          <li><a href="https://medium.com/designatmeta/5-ways-to-improve-your-design-portfolio-today-eb63e17560dc">Garron Engstrom, Design at Meta</a><span class="what">The questions reviewers ask and how to time a portfolio presentation.</span></li>
+          <li><a href="https://medium.com/semplice-labs/5-things-to-avoid-when-building-your-design-portfolio-part-1-286e5ff6605d">Tobias van Schneider, Semplice</a><span class="what">Common portfolio mistakes, from slogan intros to hidden responsibilities.</span></li>
+          <li><a href="https://medium.com/design-bootcamp/the-ultimate-ux-portfolio-resource-guide-6b4d7fc76a9d">Sindhu Narasimhan</a><span class="what">What reviewers expect at each career level, and a “lite” portfolio for first conversations.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>How we handled copyright</h3>
+        <ul class="rules">
+          <li>Ideas, methods and survey figures are free to use; the words that express them are not. Every line of the skill is an original synthesis, with each idea credited in <a href="https://github.com/gobbolicious/shortlist/blob/main/references/sources.md">sources.md</a>.</li>
+          <li>No text, charts or images from the report, articles or videos are reproduced. The chart on this page is redrawn from UXfolio’s published figures, with credit.</li>
+          <li>None of the sources is bundled in the repo. Follow the links to read them on their owners’ sites.</li>
+          <li>Where sources disagree, as on how much process to show, sources.md records the disagreement and the rule the skill follows.</li>
+          <li>shortlist itself is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>: use, change and share it for any purpose, no credit required.</li>
+        </ul>
+        <p class="fine">shortlist is an independent project, not affiliated with or endorsed by UXfolio, Nielsen Norman Group, Meta, Semplice or any of the authors above. Their names and marks belong to their owners.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="start" class="closing" aria-labelledby="start-h">
+    <div class="cta-band">
+      <h2 id="start-h">Get the reviewer’s read before the reviewer does</h2>
+      <p>Free and in the public domain. One command in Claude Code, or one file for ChatGPT, Gemini and Perplexity.</p>
+      <div class="cta">
+        <a class="btn primary" href="#install">Install shortlist</a>
+        <a class="btn" href="shortlist-prompt.md" download>Download the single file</a>
+        <a class="btn" href="https://github.com/gobbolicious/shortlist">View on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>shortlist by Caio Gobbo · public domain (CC0 1.0) · sibling of <a href="https://plot-partner.caiogobbo.com">plot-partner</a></span>
+    <nav aria-label="Footer">
+      <a href="#install">Install</a>
+      <a href="shortlist-prompt.md" download>Single-file version</a>
+      <a href="https://github.com/gobbolicious/shortlist">GitHub</a>
+      <a href="https://github.com/gobbolicious/shortlist/blob/main/LICENSE">License</a>
+    </nav>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var status = document.getElementById('copy-status');
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var src = document.getElementById(btn.dataset.copy);
+      var text = src.textContent;
+      function done() {
+        btn.textContent = 'Copied'; btn.setAttribute('data-done', '');
+        status.textContent = 'Copied to clipboard';
+        setTimeout(function () { btn.textContent = 'Copy'; btn.removeAttribute('data-done'); status.textContent = ''; }, 1800);
+      }
+      function select() {
+        var r = document.createRange(); r.selectNodeContents(src);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = 'Press Ctrl+C'; status.textContent = 'Text selected; press Ctrl+C to copy';
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, select);
+      else select();
+    });
+  });
+
+  // Mark the section in view in the top bar.
+  var links = {};
+  document.querySelectorAll('.navlink').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var a = links[e.target.id];
+        if (a && e.isIntersecting) {
+          Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+          a.setAttribute('aria-current', 'true');
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>
